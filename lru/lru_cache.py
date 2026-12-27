@@ -1,117 +1,82 @@
 class Node:
-    def __init__(self, key, val, next=None, prev=None):
-        self.key = key
-        self.val = val
-        self.next = next
-        self.prev = prev
+  def __init__(self, key, val, _next=None, _prev=None):
+    self.key = key
+    self.val = val
+    self._next = _next
+    self._prev = _prev
 
 class LRUCache(object):
-    def __init__(self, capacity):
-        self.capacity = capacity
+  def __init__(self, capacity):
+    self.cap = capacity
+    self.cache = {}
 
-        self.mapping = {}
+  # linked list to keep track of LRU order
+    self._left = Node(0, 0)
+    self._right = Node(0, 0)
+    # _left is for Least Recently Used (LRU)
+    # _right is for Most Recently Used (MRU)
+    self._left._next, self._right._prev = self._right, self._left
 
-        # dummy
-        self.head = Node(None, None)
-        self.tail = Node(None, None)
-        
-        self.head.next = self.tail
-        self.tail.prev = self.head
+  def remove(self, node):
+    _prev, _next = node._prev, node._next
+    _prev._next, _next._prev = _next, _prev
+    node._prev = node._next = None
 
-        self.list_size = 0
+  # insert node at _right
+  def insert(self, node):
+    _prev, _next = self._right._prev, self._right
+    _prev._next = node
+    _next._prev = node
 
-    def get(self, key):
-        if key not in self.mapping:
-            return -1
-        
-        node = self.mapping[key]
+    node._next = _next
+    node._prev = _prev
 
-        # detach node from current position
-        node.next.prev = node.prev
-        node.prev.next = node.next
+  def get(self, key):
+    if key in self.cache:
+      node = self.cache[key]
+      # remove from the current position and insert at the _right (MRU)
+      self.remove(node)
+      self.insert(node)
+      return node.val
+    return -1
 
-        # point new node references to head
-        node.next = self.head.next
-        node.prev = self.head
+  def put(self, key, value):
+    if key in self.cache:
+      self.remove(self.cache[key])
+    node = Node(key, value)
+    self.cache[key] = node
+    self.insert(node)
 
-        # point head to new node
-        self.head.next.prev = node
-        self.head.next = node
-
-        return node.val
-
-    def put(self, key, value):
-        if key in self.mapping:
-            node = self.mapping[key]
-
-            # update value
-            node.val = value
-
-            # detach node from current position
-            node.next.prev = node.prev
-            node.prev.next = node.next
-
-            # point new node references to head
-            node.next = self.head.next
-            node.prev = self.head
-
-            # point head to new node
-            self.head.next.prev = node
-            self.head.next = node
-
-            # update the mapping
-            self.mapping[key] = node
-
-        else:
-            self.list_size = self.list_size+1
-
-            if self.list_size > self.capacity:
-                # remove last element (self.tail.prev)
-                if self.tail.prev.key in self.mapping:
-                    del self.mapping[self.tail.prev.key]
-                    
-                self.tail.prev.prev.next = self.tail
-                self.tail.prev = self.tail.prev.prev
-        
-            node = Node(key, value)
-        
-            node.next = self.head.next
-            node.prev = self.head
-
-            self.head.next.prev = node
-            self.head.next = node
-            
-            # update the mapping
-            self.mapping[key] = node
-
+    if len(self.cache) > self.cap:
+      # evict the least recently used (LRU) node
+      lru = self._left._next
+      self.remove(lru)
+      del self.cache[lru.key]
 
 obj = LRUCache(2)
-# ["put","put","get","put","put","get"]
-# [[2,1],[2,2],[2],[1,1],[4,1],[2]]
-obj.put(2, 1)
+
 obj.put(2, 2)
 print(obj.get(2))
 # 2
-obj.put(1, 1)
-obj.put(4, 1)
-print(obj.get(2))
-# -1
-
-
-obj = LRUCache(2)
-# ["put","put","get","put","get","put","get","get","get"]
-# [[1,0],[2,2],[1],[3,3],[2],[4,4],[1],[3],[4]]
-obj.put(1, 0)
-obj.put(2, 2)
 print(obj.get(1))
-# 0
-obj.put(3, 3)
+# -1
+
+obj.put(1, 1)
+print(obj.get(1))
+# 1
+
+obj.put(4, 4)
+# 2 was evicted
 print(obj.get(2))
 # -1
-obj.put(4, 4)
+print(obj.get(1))
+# 1
+print(obj.get(4))
+# 4
+
+obj.put(3, 3)
+# 1 was evicted
 print(obj.get(1))
 # -1
 print(obj.get(3))
 # 3
-print(obj.get(4))
-# 4
