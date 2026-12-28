@@ -2,7 +2,18 @@ import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 # TF-IDF (Term Frequency–Inverse Document Frequency) é uma métrica numérica usada em PLN e busca para medir o quão importante uma palavra é para um documento dentro de um conjunto de textos (corpus).
-# A ideia central é simples: palavras que se repetem muito em um texto específico — mas são raras no resto da coleção — ganham peso maior do que termos genéricos que aparecem em tudo
+# A ideia central é simples: palavras que se repetem muito em um texto específico - mas são raras no resto da coleção - ganham peso maior do que termos genéricos que aparecem em tudo
+
+# Como ele é calculado
+# • TF (Frequência do Termo): mede quantas vezes o termo aparece no documento (muitas vezes normalizado pelo tamanho do documento para textos longos não dominarem)
+# • IDF (Frequência Inversa do Documento): penaliza palavras muito comuns no corpus, usando algo na linha de log (N/nt) (onde N é o total de documentos e nt é quantos contêm o termo).
+# • TF-IDF: TF × IDF
+
+# Onde costuma ser usado
+# • Recuperação de informação e busca: ranquear documentos relevantes para uma consulta.
+# • Extração de palavras-chave: destacar termos mais representativos de um artigo ou ticket.
+# • Sistemas de recomendação e agrupamento: comparar similaridade de textos (muitas vezes com similaridade de cosseno).
+# • Baseline de ML clássico: vetorizar texto para modelos lineares ou SVM
 
 documents = [
   "O gato dorme no sofá da sala",
